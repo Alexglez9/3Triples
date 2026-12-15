@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="gl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3Triples — Baloncesto | Adestramento, Campamentos e Formación</title>
+
+  <!-- Google Fonts: Playfair Display, DM Sans & Manrope -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sand: {
+              50: '#FFFDF9',
+              100: '#F5F0E6',
+              200: '#ECE4D5',
+              300: '#E4DAC8',
+              400: '#CBBFA9',
+            },
+            horizon: {
+              DEFAULT: '#1A3A4A',
+              dark: '#122A36',
+              light: '#244D61',
+            },
+            terracotta: {
+              DEFAULT: '#C86446',
+              dark: '#A84E33',
+              soft: '#F6E5DF',
+            },
+            ochre: {
+              DEFAULT: '#D89B48',
+              soft: '#FAF0DF',
+            },
+            sage: {
+              DEFAULT: '#667D6E',
+              soft: '#E7EFEA',
+            },
+            charcoal: '#1E2428',
+            slateMuted: '#566168',
+          },
+          fontFamily: {
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"DM Sans"', '"Manrope"', 'system-ui', 'sans-serif'],
+            ui: ['"Manrope"', '"DM Sans"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-canvas: #F5F0E6;
+      --bg-surface: #FFFDF9;
+      --border-sand: #E4DAC8;
+      --horizon: #1A3A4A;
+      --terracotta: #C86446;
+      --ochre: #D89B48;
+      --sage: #667D6E;
+      --text-primary: #1E2428;
+      --text-secondary: #566168;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'DM Sans', 'Manrope', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* Subtle architectural court pattern for editorial backgrounds */
+    .court-pattern {
+      background-image:
+        radial-gradient(circle at 85% 20%, rgba(200, 100, 70, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 15% 85%, rgba(216, 155, 72, 0.08) 0%, transparent 40%);
+    }
+
+    /* Page transition animation */
+    .page-view {
+      display: none;
+      animation: pageFadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .page-view.active {
+      display: block;
+    }
+
+    @keyframes pageFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Sidebar active indicator */
+    .nav-item {
+      position: relative;
+      transition: all 0.22s ease;
+    }
+
+    .nav-item.active {
+      background-color: rgba(255, 253, 249, 0.1);
+      color: #FFFDF9;
+    }
+
+    .nav-item.active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 4px;
+      height: 62%;
+      border-radius: 0 4px 4px 0;
+      background-color: var(--terracotta);
+    }
+
+    /* Smooth accordion */
+    .faq-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.32s ease, opacity 0.25s ease;
+      opacity: 0;
+    }
+
+    .faq-item.open .faq-content {
+      max-height: 300px;
+      opacity: 1;
+    }
+
+    .faq-item.open .faq-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #EFE8DB;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBBFA9;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #1A3A4A;
+    }
+  </style>
+</head>
+<body class="antialiased text-charcoal bg-sand-100 selection:bg-terracotta/20 selection:text-horizon">
+
+  <!-- ========================================================= -->
+  <!-- MOBILE & TABLET TOP HEADER (< 1024px)                     -->
+  <!-- ========================================================= -->
+  <header class="lg:hidden fixed top-0 left-0 right-0 z-40 bg-horizon text-sand-50 border-b border-white/10 shadow-md">
+    <div class="flex items-center justify-between px-4 sm:px-6 h-16">
+      <!-- Hamburger + Brand -->
+      <div class="flex items-center gap-3">
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          aria-label="Abrir menú"
+          class="p-2.5 -ml-2 rounded-xl text-sand-100 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-terracotta transition"
+        >
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h12" />
+          </svg>
+        </button>
+
+        <a href="#inicio" data-route="inicio" class="flex items-center gap-2.5 group">
+          <span class="w-9 h-9 rounded-xl bg-terracotta/20 border border-terracotta/50 flex items-center justify-center">
+            <svg class="w-5 h-5 text-terracotta" viewBox="0 0 32 32" fill="none">
+              <circle cx="16" cy="16" r="12" stroke="currentColor" stroke-width="2" />
+              <path d="M7 10C12 13 20 13 25 10" stroke="#D89B48" stroke-width="1.8" stroke-linecap="round" />
+              <path d="M16 4V28" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 2" />
+              <path d="M8 22C13 18.5 19 18.5 24 22" stroke="#FFFDF9" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </span>
+          <div>
+            <span class="font-display font-bold text-lg tracking-tight text-sand-50 leading-none block">3Triples</span>
+            <span class="text-[10px] uppercase tracking-[0.2em] text-sand-300 font-ui" data-i18n="brand.tagline">Baloncesto</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Compact Language Switcher -->
+      <div class="flex items-center bg-horizon-dark/80 rounded-xl p-1 border border-white/10" role="group" aria-label="Selector de idioma">
+        <button type="button" data-lang="gl" class="lang-btn px-2.5 py-1 text-xs font-ui font-bold rounded-lg transition">GL</button>
+        <button type="button" data-lang="es" class="lang-btn px-2.5 py-1 text-xs font-ui font-bold rounded-lg transition">ES</button>
+        <button type="button" data-lang="en" class="lang-btn px-2.5 py-1 text-xs font-ui font-bold rounded-lg transition">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Backdrop -->
+  <div id="drawer-backdrop" class="fixed inset-0 bg-charcoal/60 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity"></div>
+
+  <!-- ========================================================= -->
+  <!-- LEFT SIDEBAR NAVIGATION (Fixed Desktop / Slide Drawer)    -->
+  <!-- ========================================================= -->
+  <aside
+    id="left-sidebar"
+    class="fixed top-0 left-0 bottom-0 z-50 w-[280px] bg-horizon text-sand-100 flex flex-col justify-between shadow-2xl transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out border-r border-white/10"
+  >
+    <!-- Top Section: Logo + Close button on mobile -->
+    <div>
+      <div class="px-6 pt-7 pb-6 border-b border-white/10 flex items-center justify-between">
+        <a href="#inicio" data-route="inicio" class="flex items-center gap-3.5 group">
+          <!-- Custom Minimalist 3Triples SVG Logo -->
+          <div class="w-11 h-11 rounded-2xl bg-horizon-dark border border-terracotta/60 flex items-center justify-center shadow-inner group-hover:border-ochre transition">
+            <svg class="w-7 h-7" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="18" cy="18" r="14" stroke="#C86446" stroke-width="2.2" />
+              <path d="M7.5 11.5C13.5 15 22.5 15 28.5 11.5" stroke="#D89B48" stroke-width="1.8" stroke-linecap="round" />
+              <path d="M8.5 25C14 20.5 22 20.5 27.5 25" stroke="#FFFDF9" stroke-width="1.8" stroke-linecap="round" />
+              <text x="18" y="21.5" text-anchor="middle" fill="#FFFDF9" font-family="Playfair Display, serif" font-weight="700" font-size="13">3</text>
+            </svg>
+          </div>
+          <div>
+            <span class="font-display font-bold text-2xl tracking-tight text-sand-50 leading-none block">3Triples</span>
+            <span class="text-[11px] uppercase tracking-[0.22em] text-ochre font-ui font-semibold mt-1 block" data-i18n="brand.sub">Academia &amp; Técnica</span>
+          </div>
+        </a>
+
+        <button
+          id="close-drawer-btn"
+          type="button"
+          aria-label="Pechar menú"
+          class="lg:hidden p-2 rounded-xl text-sand-300 hover:text-white hover:bg-white/10 transition"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Language Switcher inside Sidebar -->
+      <div class="px-6 pt-5 pb-3">
+        <p class="text-[10px] uppercase tracking-[0.2em] text-sand-400 font-ui font-semibold mb-2" data-i18n="nav.language">Idioma</p>
+        <div class="grid grid-cols-3 gap-1.5 bg-horizon-dark/90 p-1 rounded-xl border border-white/10">
+          <button type="button" data-lang="gl" class="lang-btn py-1.5 text-xs font-ui font-bold rounded-lg transition">GL</button>
+          <button type="button" data-lang="es" class="lang-btn py-1.5 text-xs font-ui font-bold rounded-lg transition">ES</button>
+          <button type="button" data-lang="en" class="lang-btn py-1.5 text-xs font-ui font-bold rounded-lg transition">EN</button>
+        </div>
+      </div>
+
+      <!-- Vertical Navigation Menu -->
+      <nav class="px-4 py-4 space-y-1.5" aria-label="Navegación principal">
+        <p class="px-3 text-[10px] uppercase tracking-[0.2em] text-sand-400 font-ui font-semibold mb-2" data-i18n="nav.menu">Menú</p>
+
+        <a href="#inicio" data-route="inicio" class="nav-item flex items-center gap-3.5 px-4 py-3 rounded-xl text-sand-200 hover:bg-white/5 hover:text-white font-ui font-medium text-sm">
+          <svg class="w-5 h-5 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z" />
+          </svg>
+          <span data-i18n="nav.home">Inicio</span>
+        </a>
+
+        <a href="#quen-somos" data-route="quen-somos" class="nav-item flex items-center gap-3.5 px-4 py-3 rounded-xl text-sand-200 hover:bg-white/5 hover:text-white font-ui font-medium text-sm">
+          <svg class="w-5 h-5 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-5-3.87M9 20H4v-2a4 4 0 015-3.87m6-4.13a4 4 0 11-8 0 4 4 0 018 0zm6 2a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span data-i18n="nav.about">Quen somos?</span>
+        </a>
+
+        <a href="#servizos" data-route="servizos" class="nav-item flex items-center gap-3.5 px-4 py-3 rounded-xl text-sand-200 hover:bg-white/5 hover:text-white font-ui font-medium text-sm">
+          <svg class="w-5 h-5 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <path stroke-linecap="round" d="M5.5 7.5c4 2.5 9 2.5 13 0M5.5 16.5c4-2.5 9-2.5 13 0M12 3v18" />
+          </svg>
+          <span data-i18n="nav.services">Servizos</span>
+        </a>
+
+        <a href="#contacto" data-route="contacto" class="nav-item flex items-center gap-3.5 px-4 py-3 rounded-xl text-sand-200 hover:bg-white/5 hover:text-white font-ui font-medium text-sm">
+          <svg class="w-5 h-5 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+          <span data-i18n="nav.contact">Contacto</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Bottom Sidebar Info & CTA -->
+    <div class="p-5 border-t border-white/10 bg-horizon-dark/40">
+      <div class="text-xs text-sand-300 space-y-1.5 mb-4">
+        <p class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-terracotta inline-block"></span>
+          <span>Pontevedra · Galicia</span>
+        </p>
+        <p class="text-sand-400">ola@3triples.gal</p>
+        <p class="text-sand-400">+34 620 333 912</p>
+      </div>
+      <a
+        href="#contacto"
+        data-route="contacto"
+        class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white font-ui font-semibold text-xs tracking-wide transition shadow-md"
+      >
+        <span data-i18n="nav.cta">Solicitar información</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+        </svg>
+      </a>
+    </div>
+  </aside>
+
+  <!-- ========================================================= -->
+  <!-- MAIN CONTENT AREA (Shifted right on desktop)              -->
+  <!-- ========================================================= -->
+  <main class="lg:ml-[280px] pt-16 lg:pt-0 min-h-screen flex flex-col court-pattern">
+
+    <!-- ======================================================= -->
+    <!-- PAGE 1: INICIO                                          -->
+    <!-- ======================================================= -->
+    <section id="page-inicio" class="page-view active flex-1">
+      <div class="max-w-6xl mx-auto px-5 sm:px-8 lg:px-12 py-10 lg:py-14">
+
+        <!-- Editorial Hero -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-10 items-center">
+          <div class="xl:col-span-7 space-y-6">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-terracotta-soft border border-terracotta/25 text-terracotta-dark text-xs font-ui font-bold uppercase tracking-wider">
+              <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+              <span data-i18n="home.badge">Especialistas en desenvolvemento de baloncesto</span>
+            </div>
+
+            <h1 class="font-display text-4xl sm:text-5xl lg:text-[3.4rem] font-bold text-horizon leading-[1.12] tracking-tight" data-i18n="home.title">
+              Precisión no xogo. Propósito en cada adestramento.
+            </h1>
+
+            <p class="text-base sm:text-lg text-slateMuted leading-relaxed max-w-2xl" data-i18n="home.subtitle">
+              En 3Triples combinamos biomecánica do tiro, lectura táctica e formación de adestradores para levar o talento do baloncesto galego ao seguinte nivel.
+            </p>
+
+            <div class="flex flex-wrap gap-3.5 pt-2">
+              <a
+                href="#servizos"
+                data-route="servizos"
+                class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-terracotta hover:bg-terracotta-dark text-white font-ui font-semibold text-sm shadow-lg shadow-terracotta/20 transition"
+              >
+                <span data-i18n="home.ctaPrimary">Explorar servizos</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
+              </a>
+              <a
+                href="#contacto"
+                data-route="contacto"
+                class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-sand-50 hover:bg-sand-200/70 text-horizon border border-sand-300 font-ui font-semibold text-sm transition"
+              >
+                <span data-i18n="home.ctaSecondary">Fala co noso equipo</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Bespoke SVG Basketball Court & Trajectory Composition -->
+          <div class="xl:col-span-5">
+            <div class="relative rounded-3xl bg-horizon p-6 sm:p-8 shadow-2xl border border-horizon-light overflow-hidden">
+              <div class="flex items-center justify-between text-xs text-sand-300 font-ui uppercase tracking-widest mb-4">
+                <span>3Triples Lab</span>
+                <span class="text-ochre">6.75m Arc</span>
+              </div>
+
+              <svg viewBox="0 0 360 280" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustración táctica de pista de baloncesto 3Triples">
+                <!-- Court Base -->
+                <rect x="10" y="10" width="340" height="260" rx="18" fill="#122A36" stroke="#2D5A70" stroke-width="1.5" />
+                <!-- Three-Point Arc -->
+                <path d="M52 270V195C52 124.308 109.308 67 180 67C250.692 67 308 124.308 308 195V270" stroke="#D89B48" stroke-width="2.5" stroke-dasharray="6 4" />
+                <!-- Key / Paint -->
+                <rect x="122" y="150" width="116" height="120" fill="#1A3A4A" stroke="#667D6E" stroke-width="2" />
+                <circle cx="180" cy="150" r="38" stroke="#667D6E" stroke-width="2" />
+                <!-- Backboard & Hoop -->
+                <line x1="152" y1="242" x2="208" y2="242" stroke="#FFFDF9" stroke-width="3" stroke-linecap="round" />
+                <circle cx="180" cy="230" r="9" stroke="#C86446" stroke-width="3" />
+                <!-- Shot Trajectory Curve -->
+                <path d="M84 118 Q 160 30 180 222" stroke="#C86446" stroke-width="2.5" stroke-dasharray="4 4" />
+                <!-- Player / Ball Nodes -->
+                <circle cx="84" cy="118" r="14" fill="#C86446" />
+                <path d="M74 114C79 117 89 117 94 114" stroke="#FFFDF9" stroke-width="1.4" />
+                <path d="M84 104V132" stroke="#FFFDF9" stroke-width="1.4" />
+                <!-- Tactical Markers -->
+                <circle cx="272" cy="128" r="6" fill="#D89B48" />
+                <circle cx="235" cy="178" r="6" fill="#667D6E" />
+                <text x="26" y="42" fill="#E4DAC8" font-family="Manrope, sans-serif" font-size="11" font-weight="600" letter-spacing="1.5">BIOMECÁNICA · LECTURA · TIRO</text>
+              </svg>
+
+              <div class="mt-4 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-sand-200">
+                <span data-i18n="home.visualCaption">Metodoloxía aplicada en pista</span>
+                <span class="px-2.5 py-1 rounded-lg bg-terracotta/25 text-ochre font-ui font-bold">GL · ES · EN</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Key Metrics Bar -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-12">
+          <div class="bg-sand-50 border border-sand-300 rounded-2xl p-5 shadow-xs">
+            <p class="font-display text-3xl sm:text-4xl font-bold text-terracotta">+600</p>
+            <p class="text-xs sm:text-sm text-slateMuted font-ui mt-1" data-i18n="home.metric1">Xogadores/as formados</p>
+          </div>
+          <div class="bg-sand-50 border border-sand-300 rounded-2xl p-5 shadow-xs">
+            <p class="font-display text-3xl sm:text-4xl font-bold text-horizon">15+</p>
+            <p class="text-xs sm:text-sm text-slateMuted font-ui mt-1" data-i18n="home.metric2">Anos de experiencia en pista</p>
+          </div>
+          <div class="bg-sand-50 border border-sand-300 rounded-2xl p-5 shadow-xs">
+            <p class="font-display text-3xl sm:text-4xl font-bold text-ochre">3</p>
+            <p class="text-xs sm:text-sm text-slateMuted font-ui mt-1" data-i18n="home.metric3">Áreas de especialización</p>
+          </div>
+          <div class="bg-sand-50 border border-sand-300 rounded-2xl p-5 shadow-xs">
+            <p class="font-display text-3xl sm:text-4xl font-bold text-sage">100%</p>
+            <p class="text-xs sm:text-sm text-slateMuted font-ui mt-1" data-i18n="home.metric4">Planificación personalizada</p>
+          </div>
+        </div>
+
+        <!-- 3 Core Services Preview Cards -->
+        <div class="mt-16">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <p class="text-xs uppercase tracking-[0.2em] text-terracotta font-ui font-bold" data-i18n="home.servicesEyebrow">O que facemos</p>
+              <h2 class="font-display text-3xl sm:text-4xl font-bold text-horizon mt-1" data-i18n="home.servicesTitle">Tres piares para medrar no baloncesto</h2>
+            </div>
+            <a href="#servizos" data-route="servizos" class="text-sm font-ui font-semibold text-horizon hover:text-terracotta inline-flex items-center gap-1.5 transition">
+              <span data-i18n="home.viewAllServices">Ver todos os servizos</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Card 1 -->
+            <button
+              type="button"
+              data-jump-service="personal"
+              class="text-left group bg-sand-50 hover:bg-white border border-sand-300 hover:border-terracotta/50 rounded-3xl p-7 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
+            >
+              <div>
+                <div class="w-12 h-12 rounded-2xl bg-terracotta-soft text-terracotta flex items-center justify-center mb-5 group-hover:scale-105 transition">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                </div>
+                <h3 class="font-display text-2xl font-bold text-horizon mb-2.5" data-i18n="services.personal.title">Adestramento persoal</h3>
+                <p class="text-sm text-slateMuted leading-relaxed" data-i18n="home.card1Desc">
+                  Sesións 1:1 e grupos reducidos centradas en mecánica de tiro, xogo de pés, manexo de balón e vídeo-análise.
+                </p>
+              </div>
+              <span class="mt-6 inline-flex items-center gap-1.5 text-xs font-ui font-bold uppercase tracking-wider text-terracotta group-hover:translate-x-1 transition">
+                <span data-i18n="home.discover">Descubrir</span> →
+              </span>
+            </button>
+
+            <!-- Card 2 -->
+            <button
+              type="button"
+              data-jump-service="camps"
+              class="text-left group bg-sand-50 hover:bg-white border border-sand-300 hover:border-ochre/60 rounded-3xl p-7 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
+            >
+              <div>
+                <div class="w-12 h-12 rounded-2xl bg-ochre-soft text-ochre flex items-center justify-center mb-5 group-hover:scale-105 transition">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                  </svg>
+                </div>
+                <h3 class="font-display text-2xl font-bold text-horizon mb-2.5" data-i18n="services.camps.title">Campamentos</h3>
+                <p class="text-sm text-slateMuted leading-relaxed" data-i18n="home.card2Desc">
+                  Campus de tecnificación en verán, Semana Santa e Nadal, ademais de clínicas intensivas de tiro para categorías U10 a U18.
+                </p>
+              </div>
+              <span class="mt-6 inline-flex items-center gap-1.5 text-xs font-ui font-bold uppercase tracking-wider text-ochre group-hover:translate-x-1 transition">
+                <span data-i18n="home.discover">Descubrir</span> →
+              </span>
+            </button>
+
+            <!-- Card 3 -->
+            <button
+              type="button"
+              data-jump-service="coaches"
+              class="text-left group bg-sand-50 hover:bg-white border border-sand-300 hover:border-sage/60 rounded-3xl p-7 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
+            >
+              <div>
+                <div class="w-12 h-12 rounded-2xl bg-sage-soft text-sage flex items-center justify-center mb-5 group-hover:scale-105 transition">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                  </svg>
+                </div>
+                <h3 class="font-display text-2xl font-bold text-horizon mb-2.5" data-i18n="services.coaches.title">Formación de adestradores/as</h3>
+                <p class="text-sm text-slateMuted leading-relaxed" data-i18n="home.card3Desc">
+                  Clínics tácticos, mentoría para corpos técnicos, deseño de sesións e consultoría metodolóxica para clubs.
+                </p>
+              </div>
+              <span class="mt-6 inline-flex items-center gap-1.5 text-xs font-ui font-bold uppercase tracking-wider text-sage group-hover:translate-x-1 transition">
+                <span data-i18n="home.discover">Descubrir</span> →
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Editorial Quote Banner & Upcoming Event -->
+        <div class="mt-14 grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-8 bg-horizon text-sand-50 rounded-3xl p-8 sm:p-10 relative overflow-hidden">
+            <span class="text-xs uppercase tracking-[0.22em] text-ochre font-ui font-bold" data-i18n="home.quoteLabel">Método 3Triples</span>
+            <blockquote class="font-display italic text-2xl sm:text-3xl leading-snug mt-3 text-sand-50" data-i18n="home.quoteText">
+              "Non adestramos xestos illados: construímos xogadores e adestradores capaces de ler o xogo con calma, criterio e confianza."
+            </blockquote>
+            <p class="text-xs text-sand-300 font-ui mt-5">— Dirección Técnica 3Triples</p>
+          </div>
+
+          <div class="lg:col-span-4 bg-terracotta text-white rounded-3xl p-8 flex flex-col justify-between">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-ui font-bold uppercase tracking-wider" data-i18n="home.eventBadge">Próxima cita</span>
+              <h3 class="font-display text-2xl font-bold mt-4" data-i18n="home.eventTitle">Campus de Tecnificación Pontevedra</h3>
+              <p class="text-sm text-white/85 mt-2" data-i18n="home.eventDesc">Prazas limitadas por grupo de idade. Traballo intensivo de tiro e toma de decisións.</p>
+            </div>
+            <button
+              type="button"
+              data-select-service="camps"
+              class="mt-6 w-full py-3 rounded-xl bg-sand-50 text-horizon hover:bg-sand-100 font-ui font-bold text-sm transition"
+              data-i18n="home.eventCta"
+            >
+              Reservar praza
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- PAGE 2: QUEN SOMOS?                                     -->
+    <!-- ======================================================= -->
+    <section id="page-quen-somos" class="page-view flex-1">
+      <div class="max-w-6xl mx-auto px-5 sm:px-8 lg:px-12 py-10 lg:py-14">
+
+        <!-- Editorial Intro -->
+        <div class="max-w-3xl">
+          <p class="text-xs uppercase tracking-[0.22em] text-terracotta font-ui font-bold" data-i18n="about.eyebrow">A nosa historia</p>
+          <h1 class="font-display text-4xl sm:text-5xl font-bold text-horizon mt-2 leading-tight" data-i18n="about.title">
+            Un proxecto nado na pista para transformar como se ensina o baloncesto.
+          </h1>
+          <p class="text-base sm:text-lg text-slateMuted leading-relaxed mt-5" data-i18n="about.intro">
+            3Triples nace da paixón polo detalle técnico e pola pedagoxía deportiva. Acompañamos xogadores de formación e senior, familias e corpos técnicos cun enfoque moderno que une biomecánica, intelixencia táctica e valores de equipo.
+          </p>
+        </div>
+
+        <!-- 3 Core Pillars -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
+          <div class="bg-sand-50 border border-sand-300 rounded-3xl p-7">
+            <span class="text-xs font-ui font-bold uppercase tracking-widest text-terracotta">01</span>
+            <h3 class="font-display text-2xl font-bold text-horizon mt-2 mb-3" data-i18n="about.pillar1Title">Técnica Individual</h3>
+            <p class="text-sm text-slateMuted leading-relaxed" data-i18n="about.pillar1Desc">
+              Corriximos detalles reais: apoios, equilibrio, mecánica de lanzamento e finalizacións con ambas mans baixo presión real.
+            </p>
+          </div>
+          <div class="bg-sand-50 border border-sand-300 rounded-3xl p-7">
+            <span class="text-xs font-ui font-bold uppercase tracking-widest text-ochre">02</span>
+            <h3 class="font-display text-2xl font-bold text-horizon mt-2 mb-3" data-i18n="about.pillar2Title">Intelixencia Táctica</h3>
+            <p class="text-sm text-slateMuted leading-relaxed" data-i18n="about.pillar2Desc">
+              Fomentamos a lectura de espazos, o timing de pase e a toma de decisións autónoma para xogar con criterio en calquera sistema.
+            </p>
+          </div>
+          <div class="bg-sand-50 border border-sand-300 rounded-3xl p-7">
+            <span class="text-xs font-ui font-bold uppercase tracking-widest text-sage">03</span>
+            <h3 class="font-display text-2xl font-bold text-horizon mt-2 mb-3" data-i18n="about.pillar3Title">Cultura de Equipo</h3>
+            <p class="text-sm text-slateMuted leading-relaxed" data-i18n="about.pillar3Desc">
+              Cremos nun ambiente esixente e próximo onde o erro forma parte da aprendizaxe e cada sesión suma confianza.
+            </p>
+          </div>
+        </div>
+
+        <!-- Coaching Team -->
+        <div class="mt-16">
+          <div class="mb-8">
+            <p class="text-xs uppercase tracking-[0.2em] text-terracotta font-ui font-bold" data-i18n="about.teamEyebrow">Equipo técnico</p>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold text-horizon mt-1" data-i18n="about.teamTitle">Adestradores especialistas</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Coach 1 -->
+            <article class="bg-sand-50 border border-sand-300 rounded-3xl p-7 flex flex-col justify-between">
+              <div>
+                <div class="w-16 h-16 rounded-2xl bg-horizon text-sand-50 font-display text-2xl font-bold flex items-center justify-center mb-5 shadow-md">
+                  MR
+                </div>
+                <h3 class="font-display text-2xl font-bold text-horizon">Martín Rey</h3>
+                <p class="text-xs font-ui font-bold uppercase tracking-wider text-terracotta mt-1" data-i18n="about.coach1Role">Director Técnico · Tiro e Footwork</p>
+                <p class="text-sm text-slateMuted leading-relaxed mt-4" data-i18n="about.coach1Bio">
+                  Adestrador Superior de Baloncesto con máis de 15 anos en categorías nacionais e especialista en biomecánica do lanzamento.
+                </p>
+              </div>
+              <div class="mt-5 pt-4 border-t border-sand-200 text-xs font-ui text-horizon font-semibold">
+                FEB Nivel 3 · Video Analyst
+              </div>
+            </article>
+
+            <!-- Coach 2 -->
+            <article class="bg-sand-50 border border-sand-300 rounded-3xl p-7 flex flex-col justify-between">
+              <div>
+                <div class="w-16 h-16 rounded-2xl bg-terracotta text-sand-50 font-display text-2xl font-bold flex items-center justify-center mb-5 shadow-md">
+                  SC
+                </div>
+                <h3 class="font-display text-2xl font-bold text-horizon">Sara Castro</h3>
+                <p class="text-xs font-ui font-bold uppercase tracking-wider text-ochre mt-1" data-i18n="about.coach2Role">Coordinadora de Campamentos e Base</p>
+                <p class="text-sm text-slateMuted leading-relaxed mt-4" data-i18n="about.coach2Bio">
+                  Graduada en Ciencias da Actividade Física e do Deporte. Lidera o deseño pedagóxico dos campus e o desenvolvemento motor U10–U18.
+                </p>
+              </div>
+              <div class="mt-5 pt-4 border-t border-sand-200 text-xs font-ui text-horizon font-semibold">
+                CAFD · Especialista en Formación
+              </div>
+            </article>
+
+            <!-- Coach 3 -->
+            <article class="bg-sand-50 border border-sand-300 rounded-3xl p-7 flex flex-col justify-between">
+              <div>
+                <div class="w-16 h-16 rounded-2xl bg-sage text-sand-50 font-display text-2xl font-bold flex items-center justify-center mb-5 shadow-md">
+                  DV
+                </div>
+                <h3 class="font-display text-2xl font-bold text-horizon">David Varela</h3>
+                <p class="text-xs font-ui font-bold uppercase tracking-wider text-sage mt-1" data-i18n="about.coach3Role">Responsable de Formación de Adestradores/as</p>
+                <p class="text-sm text-slateMuted leading-relaxed mt-4" data-i18n="about.coach3Bio">
+                  Mentor de corpos técnicos e relator en clínics tácticos. Especializado en xestión de grupos, metodoloxía por tarefas e scouting.
+                </p>
+              </div>
+              <div class="mt-5 pt-4 border-t border-sand-200 text-xs font-ui text-horizon font-semibold">
+                Coach Mentor · Tactical Clinic Lead
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- 4-Step Methodology Workflow -->
+        <div class="mt-16 bg-horizon text-sand-50 rounded-3xl p-8 sm:p-10">
+          <p class="text-xs uppercase tracking-[0.2em] text-ochre font-ui font-bold" data-i18n="about.methodEyebrow">Proceso de traballo</p>
+          <h2 class="font-display text-3xl font-bold mt-1 mb-8" data-i18n="about.methodTitle">A metodoloxía 3Triples en 4 pasos</h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-5">
+              <span class="font-display text-2xl font-bold text-terracotta">01</span>
+              <h4 class="font-ui font-bold text-base mt-2" data-i18n="about.step1Title">Avaliación inicial</h4>
+              <p class="text-xs text-sand-300 mt-1.5 leading-relaxed" data-i18n="about.step1Desc">Diagnóstico técnico en pista e gravación base para detectar prioridades.</p>
+            </div>
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-5">
+              <span class="font-display text-2xl font-bold text-ochre">02</span>
+              <h4 class="font-ui font-bold text-base mt-2" data-i18n="about.step2Title">Planificación</h4>
+              <p class="text-xs text-sand-300 mt-1.5 leading-relaxed" data-i18n="about.step2Desc">Deseño de obxectivos medibles adaptados á idade, posición e calendario.</p>
+            </div>
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-5">
+              <span class="font-display text-2xl font-bold text-sage">03</span>
+              <h4 class="font-ui font-bold text-base mt-2" data-i18n="about.step3Title">Execución en pista</h4>
+              <p class="text-xs text-sand-300 mt-1.5 leading-relaxed" data-i18n="about.step3Desc">Sesións dinámicas con feedback inmediato e transferencia a situacións reais.</p>
+            </div>
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-5">
+              <span class="font-display text-2xl font-bold text-sand-100">04</span>
+              <h4 class="font-ui font-bold text-base mt-2" data-i18n="about.step4Title">Análise e evolución</h4>
+              <p class="text-xs text-sand-300 mt-1.5 leading-relaxed" data-i18n="about.step4Desc">Informe de progreso, comparativa en vídeo e novos retos técnicos.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- PAGE 3: SERVIZOS                                        -->
+    <!-- ======================================================= -->
+    <section id="page-servizos" class="page-view flex-1">
+      <div class="max-w-6xl mx-auto px-5 sm:px-8 lg:px-12 py-10 lg:py-14">
+
+        <!-- Header & Category Filter Tabs -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-sand-300">
+          <div class="max-w-2xl">
+            <p class="text-xs uppercase tracking-[0.22em] text-terracotta font-ui font-bold" data-i18n="services.eyebrow">Programas especializados</p>
+            <h1 class="font-display text-4xl sm:text-5xl font-bold text-horizon mt-2" data-i18n="services.title">Servizos 3Triples</h1>
+            <p class="text-base text-slateMuted mt-3" data-i18n="services.subtitle">
+              Escolle o programa que mellor se adapta á túa etapa deportiva ou ás necesidades do teu club.
+            </p>
+          </div>
+
+          <!-- Filter Tabs -->
+          <div class="flex flex-wrap gap-2" role="tablist">
+            <button type="button" data-filter="all" class="service-tab active px-4 py-2 rounded-xl text-xs font-ui font-bold transition bg-horizon text-sand-50" data-i18n="services.filterAll">Todos</button>
+            <button type="button" data-filter="personal" class="service-tab px-4 py-2 rounded-xl text-xs font-ui font-bold transition bg-sand-50 text-horizon border border-sand-300 hover:border-terracotta" data-i18n="services.personal.title">Adestramento persoal</button>
+            <button type="button" data-filter="camps" class="service-tab px-4 py-2 rounded-xl text-xs font-ui font-bold transition bg-sand-50 text-horizon border border-sand-300 hover:border-ochre" data-i18n="services.camps.title">Campamentos</button>
+            <button type="button" data-filter="coaches" class="service-tab px-4 py-2 rounded-xl text-xs font-ui font-bold transition bg-sand-50 text-horizon border border-sand-300 hover:border-sage" data-i18n="services.coaches.title">Formación de adestradores/as</button>
+          </div>
+        </div>
+
+        <div class="space-y-12 mt-10">
+
+          <!-- SERVICE 1: ADESTRAMENTO PERSOAL -->
+          <div id="service-personal" data-category="personal" class="service-block bg-sand-50 border border-sand-300 rounded-3xl p-7 sm:p-10 shadow-xs">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+              <div>
+                <span class="inline-block px-3 py-1 rounded-full bg-terracotta-soft text-terracotta-dark text-xs font-ui font-bold uppercase tracking-wider">01 · Player Development</span>
+                <h2 class="font-display text-3xl font-bold text-horizon mt-2" data-i18n="services.personal.title">Adestramento persoal</h2>
+              </div>
+              <button
+                type="button"
+                data-select-service="personal"
+                class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white font-ui font-semibold text-sm transition"
+                data-i18n="services.personal.cta"
+              >
+                Solicitar sesión de proba
+              </button>
+            </div>
+
+            <p class="text-slateMuted leading-relaxed max-w-3xl mb-8" data-i18n="services.personal.desc">
+              Tecnificación individualizada deseñada para mellorar a biomecánica do tiro, o manexo de balón, as finalizacións e a toma de decisións. Inclúe análise de vídeo e seguimento continuo da evolución.
+            </p>
+
+            <!-- 3 Modality Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <div class="bg-sand-100/70 border border-sand-300 rounded-2xl p-6">
+                <h3 class="font-display text-xl font-bold text-horizon" data-i18n="services.personal.mod1Title">Individual 1:1</h3>
+                <p class="text-sm text-slateMuted mt-2" data-i18n="services.personal.mod1Desc">Atención exclusiva 60 min en pista, corrección detallada de tiro e plan de traballo semanal.</p>
+              </div>
+              <div class="bg-sand-100/70 border border-sand-300 rounded-2xl p-6">
+                <h3 class="font-display text-xl font-bold text-horizon" data-i18n="services.personal.mod2Title">Dúo / Grupo Reducido</h3>
+                <p class="text-sm text-slateMuted mt-2" data-i18n="services.personal.mod2Desc">De 2 a 4 xogadores de nivel similar para traballar técnica con oposición real e ritmo competitivo.</p>
+              </div>
+              <div class="bg-sand-100/70 border border-sand-300 rounded-2xl p-6">
+                <h3 class="font-display text-xl font-bold text-horizon" data-i18n="services.personal.mod3Title">Pack Temporada</h3>
+                <p class="text-sm text-slateMuted mt-2" data-i18n="services.personal.mod3Desc">Seguimento mensual con 4 ou 8 sesións, informes en vídeo e coordinación co teu calendario de partidos.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- SERVICE 2: CAMPAMENTOS -->
+          <div id="service-camps" data-category="camps" class="service-block bg-sand-50 border border-sand-300 rounded-3xl p-7 sm:p-10 shadow-xs">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+              <div>
+                <span class="inline-block px-3 py-1 rounded-full bg-ochre-soft text-horizon text-xs font-ui font-bold uppercase tracking-wider">02 · U10 – U18</span>
+                <h2 class="font-display text-3xl font-bold text-horizon mt-2" data-i18n="services.camps.title">Campamentos</h2>
+              </div>
+              <button
+                type="button"
+                data-select-service="camps"
+                class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-ochre hover:opacity-90 text-horizon font-ui font-bold text-sm transition"
+                data-i18n="services.camps.cta"
+              >
+                Preinscribirse nun campamento
+              </button>
+            </div>
+
+            <p class="text-slateMuted leading-relaxed max-w-3xl mb-8" data-i18n="services.camps.desc">
+              Campamentos de tecnificación en verán, Semana Santa e Nadal, xunto con Shooting Clinics monográficos. Grupos reducidos por idade e nivel para garantir máximo tempo de balón e aprendizaxe.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="bg-sand-100/70 border border-sand-300 rounded-2xl p-6">
+                <h3 class="font-display text-xl font-bold text-horizon mb-3" data-i18n="services.camps.scheduleTitle">Estrutura dunha xornada tipo</h3>
+                <ul class="space-y-2.5 text-sm text-slateMuted">
+                  <li class="flex gap-3"><span class="font-ui font-bold text-terracotta">09:30</span> <span data-i18n="services.camps.s1">Activación motriz e técnica de bote</span></li>
+                  <li class="flex gap-3"><span class="font-ui font-bold text-terracotta">10:45</span> <span data-i18n="services.camps.s2">Estacións de tiro e xogo de pés</span></li>
+                  <li class="flex gap-3"><span class="font-ui font-bold text-terracotta">12:15</span> <span data-i18n="services.camps.s3">Situacións reducidas 2x2 e 3x3</span></li>
+                  <li class="flex gap-3"><span class="font-ui font-bold text-terracotta">13:15</span> <span data-i18n="services.camps.s4">Competicións de tiro e feedback grupal</span></li>
+                </ul>
+              </div>
+              <div class="bg-horizon text-sand-50 rounded-2xl p-6 flex flex-col justify-between">
+                <div>
+                  <h3 class="font-display text-xl font-bold text-ochre mb-2" data-i18n="services.camps.editionsTitle">Edicións anuais</h3>
+                  <p class="text-sm text-sand-200 leading-relaxed" data-i18n="services.camps.editionsDesc">
+                    Campus de Verán (xullo), Campus de Semana Santa, Campus de Nadal e Shooting Clinics de fin de semana. Inclúe camiseta oficial 3Triples e seguro deportivo.
+                  </p>
+                </div>
+                <div class="mt-5 flex flex-wrap gap-2">
+                  <span class="px-3 py-1 rounded-lg bg-white/10 text-xs font-ui">U10 – U12</span>
+                  <span class="px-3 py-1 rounded-lg bg-white/10 text-xs font-ui">U14 – U16</span>
+                  <span class="px-3 py-1 rounded-lg bg-white/10 text-xs font-ui">U18 Elite</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SERVICE 3: FORMACIÓN DE ADESTRADORES/AS -->
+          <div id="service-coaches" data-category="coaches" class="service-block bg-sand-50 border border-sand-300 rounded-3xl p-7 sm:p-10 shadow-xs">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+              <div>
+                <span class="inline-block px-3 py-1 rounded-full bg-sage-soft text-sage text-xs font-ui font-bold uppercase tracking-wider">03 · Coach Education</span>
+                <h2 class="font-display text-3xl font-bold text-horizon mt-2" data-i18n="services.coaches.title">Formación de adestradores/as</h2>
+              </div>
+              <button
+                type="button"
+                data-select-service="coaches"
+                class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-sage hover:opacity-90 text-white font-ui font-semibold text-sm transition"
+                data-i18n="services.coaches.cta"
+              >
+                Solicitar formación para clubs
+              </button>
+            </div>
+
+            <p class="text-slateMuted leading-relaxed max-w-3xl mb-8" data-i18n="services.coaches.desc">
+              Impulsamos o crecemento de adestradores e direccións deportivas mediante clínics prácticos en pista, mentorías personalizadas e consultoría para clubs que buscan unha identidade metodolóxica sólida.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+              <div class="bg-sand-100/70 border border-sand-300 rounded-2xl p-5">
+                <h3 class="font-display text-lg font-bold text-horizon" data-i18n="services.coaches.t1Title">Clínics Tácticos</h3>
+                <p class="text-sm text-slateMuted mt-1.5" data-i18n="services.coaches.t1Desc">Espazos ofensivos, defensa de bloqueo directo e transición rápida.</p>
+              </div>
+              <div class="bg-sand-100/70 border border-sand-300 rounded-2xl p-5">
+                <h3 class="font-display text-lg font-bold text-horizon" data-i18n="services.coaches.t2Title">Deseño de Sesións</h3>
+                <p class="text-sm text-slateMuted mt-1.5" data-i18n="services.coaches.t2Desc">Creación de tarefas con toma de decisións e optimización do tempo en pista.</p>
+              </div>
+              <div class="bg-sand-100/70 border border-sand-300 rounded-2xl p-5">
+                <h3 class="font-display text-lg font-bold text-horizon" data-i18n="services.coaches.t3Title">Mentoría de Clubs</h3>
+                <p class="text-sm text-slateMuted mt-1.5" data-i18n="services.coaches.t3Desc">Acompañamento anual a coordinadores e adestradores de categorías base.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- PAGE 4: CONTACTO                                        -->
+    <!-- ======================================================= -->
+    <section id="page-contacto" class="page-view flex-1">
+      <div class="max-w-6xl mx-auto px-5 sm:px-8 lg:px-12 py-10 lg:py-14">
+
+        <div class="max-w-2xl mb-10">
+          <p class="text-xs uppercase tracking-[0.22em] text-terracotta font-ui font-bold" data-i18n="contact.eyebrow">Falamos?</p>
+          <h1 class="font-display text-4xl sm:text-5xl font-bold text-horizon mt-2" data-i18n="contact.title">Contacto</h1>
+          <p class="text-base text-slateMuted mt-3" data-i18n="contact.subtitle">
+            Cóntanos que precisas e responderémosche en menos de 24 horas cunha proposta adaptada.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+          <!-- Left Column: Interactive Form -->
+          <div class="lg:col-span-7 bg-sand-50 border border-sand-300 rounded-3xl p-7 sm:p-9 shadow-xs">
+            <!-- Inline Success Banner (hidden by default) -->
+            <div id="form-success" class="hidden mb-6 p-6 rounded-2xl bg-sage-soft border border-sage/40 text-horizon">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-xl bg-sage text-white flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="font-display text-xl font-bold text-horizon" data-i18n="contact.successTitle">Mensaxe enviada correctamente!</h3>
+                  <p class="text-sm text-slateMuted mt-1" data-i18n="contact.successDesc">Grazas por contactar con 3Triples. O noso equipo revisará a túa solicitude e porase en contacto contigo moi pronto.</p>
+                  <button
+                    id="reset-form-btn"
+                    type="button"
+                    class="mt-4 px-4 py-2 rounded-xl bg-horizon text-sand-50 text-xs font-ui font-bold hover:bg-horizon-light transition"
+                    data-i18n="contact.sendAnother"
+                  >
+                    Enviar outra consulta
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Inline Error Banner -->
+            <div id="form-error" class="hidden mb-6 p-4 rounded-xl bg-terracotta-soft border border-terracotta/40 text-terracotta-dark text-sm font-ui font-medium" data-i18n="contact.errorMsg">
+              Por favor, completa os campos obrigatorios cun correo electrónico válido.
+            </div>
+
+            <form id="contact-form" novalidate class="space-y-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label for="f-name" class="block text-xs font-ui font-bold uppercase tracking-wider text-horizon mb-2" data-i18n="contact.labelName">Nome completo *</label>
+                  <input id="f-name" type="text" required class="w-full px-4 py-3 rounded-xl bg-white border border-sand-300 focus:border-terracotta focus:ring-2 focus:ring-terracotta/20 outline-none text-sm transition" data-i18n-placeholder="contact.phName" placeholder="Ex. Uxía Fernández" />
+                </div>
+                <div>
+                  <label for="f-email" class="block text-xs font-ui font-bold uppercase tracking-wider text-horizon mb-2" data-i18n="contact.labelEmail">Correo electrónico *</label>
+                  <input id="f-email" type="email" required class="w-full px-4 py-3 rounded-xl bg-white border border-sand-300 focus:border-terracotta focus:ring-2 focus:ring-terracotta/20 outline-none text-sm transition" data-i18n-placeholder="contact.phEmail" placeholder="nome@correo.gal" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label for="f-phone" class="block text-xs font-ui font-bold uppercase tracking-wider text-horizon mb-2" data-i18n="contact.labelPhone">Teléfono</label>
+                  <input id="f-phone" type="tel" class="w-full px-4 py-3 rounded-xl bg-white border border-sand-300 focus:border-terracotta focus:ring-2 focus:ring-terracotta/20 outline-none text-sm transition" placeholder="+34 600 000 000" />
+                </div>
+                <div>
+                  <label for="f-profile" class="block text-xs font-ui font-bold uppercase tracking-wider text-horizon mb-2" data-i18n="contact.labelProfile">Perfil</label>
+                  <select id="f-profile" class="w-full px-4 py-3 rounded-xl bg-white border border-sand-300 focus:border-terracotta focus:ring-2 focus:ring-terracotta/20 outline-none text-sm transition">
+                    <option value="player" data-i18n="contact.profilePlayer">Xogador / Xogadora</option>
+                    <option value="family" data-i18n="contact.profileFamily">Familia</option>
+                    <option value="coach" data-i18n="contact.profileCoach">Adestrador / Adestradora</option>
+                    <option value="club" data-i18n="contact.profileClub">Club / Entidade</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label for="f-service" class="block text-xs font-ui font-bold uppercase tracking-wider text-horizon mb-2" data-i18n="contact.labelService">Servizo de interese</label>
+                <select id="f-service" class="w-full px-4 py-3 rounded-xl bg-white border border-sand-300 focus:border-terracotta focus:ring-2 focus:ring-terracotta/20 outline-none text-sm transition">
+                  <option value="personal" data-i18n="services.personal.title">Adestramento persoal</option>
+                  <option value="camps" data-i18n="services.camps.title">Campamentos</option>
+                  <option value="coaches" data-i18n="services.coaches.title">Formación de adestradores/as</option>
+                  <option value="other" data-i18n="contact.serviceOther">Outra consulta</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="f-message" class="block text-xs font-ui font-bold uppercase tracking-wider text-horizon mb-2" data-i18n="contact.labelMessage">Mensaxe *</label>
+                <textarea id="f-message" rows="4" required class="w-full px-4 py-3 rounded-xl bg-white border border-sand-300 focus:border-terracotta focus:ring-2 focus:ring-terracotta/20 outline-none text-sm transition resize-y" data-i18n-placeholder="contact.phMessage" placeholder="Indícanos idade, nivel ou detalles do que buscas..."></textarea>
+              </div>
+
+              <button
+                type="submit"
+                class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-terracotta hover:bg-terracotta-dark text-white font-ui font-bold text-sm shadow-lg shadow-terracotta/20 transition"
+                data-i18n="contact.submit"
+              >
+                Enviar mensaxe
+              </button>
+            </form>
+          </div>
+
+          <!-- Right Column: Details + FAQ Accordion -->
+          <div class="lg:col-span-5 space-y-6">
+            <!-- Contact Details Card -->
+            <div class="bg-horizon text-sand-50 rounded-3xl p-7">
+              <h2 class="font-display text-2xl font-bold mb-5" data-i18n="contact.infoTitle">Información directa</h2>
+              <div class="space-y-4 text-sm text-sand-200">
+                <div class="flex items-start gap-3">
+                  <span class="text-ochre font-bold">●</span>
+                  <div>
+                    <p class="text-xs uppercase tracking-wider text-sand-400 font-ui" data-i18n="contact.locationLabel">Localización</p>
+                    <p class="font-medium text-sand-50">Pontevedra · Galicia (España)</p>
+                  </div>
+                </div>
+                <div class="flex items-start gap-3">
+                  <span class="text-terracotta font-bold">●</span>
+                  <div>
+                    <p class="text-xs uppercase tracking-wider text-sand-400 font-ui">Email</p>
+                    <p class="font-medium text-sand-50">ola@3triples.gal</p>
+                  </div>
+                </div>
+                <div class="flex items-start gap-3">
+                  <span class="text-sage font-bold">●</span>
+                  <div>
+                    <p class="text-xs uppercase tracking-wider text-sand-400 font-ui" data-i18n="contact.hoursLabel">Horario en pista</p>
+                    <p class="font-medium text-sand-50" data-i18n="contact.hoursVal">Luns a Sábado · 09:00 – 21:00</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- FAQ Accordion -->
+            <div class="bg-sand-50 border border-sand-300 rounded-3xl p-7">
+              <h2 class="font-display text-2xl font-bold text-horizon mb-4" data-i18n="contact.faqTitle">Preguntas frecuentes</h2>
+
+              <div class="divide-y divide-sand-200">
+                <!-- FAQ 1 -->
+                <div class="faq-item py-3.5">
+                  <button type="button" class="faq-toggle w-full flex items-center justify-between text-left gap-3">
+                    <span class="font-ui font-semibold text-sm text-horizon" data-i18n="contact.faq1Q">A partir de que idade se pode adestrar en 3Triples?</span>
+                    <svg class="faq-chevron w-4 h-4 text-terracotta shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+                  <div class="faq-content">
+                    <p class="text-xs sm:text-sm text-slateMuted pt-2.5 leading-relaxed" data-i18n="contact.faq1A">
+                      Traballamos con xogadores e xogadoras desde categoría mini (U10) ata categoría senior, adaptando sempre a carga e os obxectivos á etapa de desenvolvemento.
+                    </p>
+                  </div>
+                </div>
+
+                <!-- FAQ 2 -->
+                <div class="faq-item py-3.5">
+                  <button type="button" class="faq-toggle w-full flex items-center justify-between text-left gap-3">
+                    <span class="font-ui font-semibold text-sm text-horizon" data-i18n="contact.faq2Q">Desprazádesvos a clubs para formación de adestradores?</span>
+                    <svg class="faq-chevron w-4 h-4 text-terracotta shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+                  <div class="faq-content">
+                    <p class="text-xs sm:text-sm text-slateMuted pt-2.5 leading-relaxed" data-i18n="contact.faq2A">
+                      Si. Realizamos clínics presenciais en toda Galicia e tamén sesións de mentoría online para corpos técnicos de calquera lugar.
+                    </p>
+                  </div>
+                </div>
+
+                <!-- FAQ 3 -->
+                <div class="faq-item py-3.5">
+                  <button type="button" class="faq-toggle w-full flex items-center justify-between text-left gap-3">
+                    <span class="font-ui font-semibold text-sm text-horizon" data-i18n="contact.faq3Q">É necesario pertencer a un club para apuntarse?</span>
+                    <svg class="faq-chevron w-4 h-4 text-terracotta shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+                  <div class="faq-content">
+                    <p class="text-xs sm:text-sm text-slateMuted pt-2.5 leading-relaxed" data-i18n="contact.faq3A">
+                      Non. Os nosos adestramentos persoais e campamentos son complementarios ao traballo de club e abertos a calquera persoa con ganas de mellorar.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="mt-auto border-t border-sand-300 bg-sand-50/70">
+      <div class="max-w-6xl mx-auto px-5 sm:px-8 lg:px-12 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slateMuted font-ui">
+        <p>© 2026 <strong class="text-horizon">3Triples</strong> · <span data-i18n="footer.rights">Todos os dereitos reservados.</span></p>
+        <p data-i18n="footer.made">Baloncesto · Pontevedra, Galicia</p>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION LOGIC: ROUTING, I18N (GL/ES/EN) & UI          -->
+  <!-- ========================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =======================================================
+      // 1. TRANSLATION DICTIONARY (Default: Galician - 'gl')
+      // =======================================================
+      const translations = {
+        gl: {
+          'brand.tagline': 'Baloncesto',
+          'brand.sub': 'Academia & Técnica',
+          'nav.language': 'Idioma',
+          'nav.menu': 'Menú',
+          'nav.home': 'Inicio',
+          'nav.about': 'Quen somos?',
+          'nav.services': 'Servizos',
+          'nav.contact': 'Contacto',
+          'nav.cta': 'Solicitar información',
+
+          'home.badge': 'Especialistas en desenvolvemento de baloncesto',
+          'home.title': 'Precisión no xogo. Propósito en cada adestramento.',
+          'home.subtitle': 'En 3Triples combinamos biomecánica do tiro, lectura táctica e formación de adestradores para levar o talento do baloncesto galego ao seguinte nivel.',
+          'home.ctaPrimary': 'Explorar servizos',
+          'home.ctaSecondary': 'Fala co noso equipo',
+          'home.visualCaption': 'Metodoloxía aplicada en pista',
+          'home.metric1': 'Xogadores/as formados',
+          'home.metric2': 'Anos de experiencia en pista',
+          'home.metric3': 'Áreas de especialización',
+          'home.metric4': 'Planificación personalizada',
+          'home.servicesEyebrow': 'O que facemos',
+          'home.servicesTitle': 'Tres piares para medrar no baloncesto',
+          'home.viewAllServices': 'Ver todos os servizos',
+          'home.card1Desc': 'Sesións 1:1 e grupos reducidos centradas en mecánica de tiro, xogo de pés, manexo de balón e vídeo-análise.',
+          'home.card2Desc': 'Campus de tecnificación en verán, Semana Santa e Nadal, ademais de clínicas intensivas de tiro para categorías U10 a U18.',
+          'home.card3Desc': 'Clínics tácticos, mentoría para corpos técnicos, deseño de sesións e consultoría metodolóxica para clubs.',
+          'home.discover': 'Descubrir',
+          'home.quoteLabel': 'Método 3Triples',
+          'home.quoteText': '"Non adestramos xestos illados: construímos xogadores e adestradores capaces de ler o xogo con calma, criterio e confianza."',
+          'home.eventBadge': 'Próxima cita',
+          'home.eventTitle': 'Campus de Tecnificación Pontevedra',
+          'home.eventDesc': 'Prazas limitadas por grupo de idade. Traballo intensivo de tiro e toma de decisións.',
+          'home.eventCta': 'Reservar praza',
+
+          'about.eyebrow': 'A nosa historia',
+          'about.title': 'Un proxecto nado na pista para transformar como se ensina o baloncesto.',
+          'about.intro': '3Triples nace da paixón polo detalle técnico e pola pedagoxía deportiva. Acompañamos xogadores de formación e senior, familias e corpos técnicos cun enfoque moderno que une biomecánica, intelixencia táctica e valores de equipo.',
+          'about.pillar1Title': 'Técnica Individual',
+          'about.pillar1Desc': 'Corriximos detalles reais: apoios, equilibrio, mecánica de lanzamento e finalizacións con ambas mans baixo presión real.',
+          'about.pillar2Title': 'Intelixencia Táctica',
+          'about.pillar2Desc': 'Fomentamos a lectura de espazos, o timing de pase e a toma de decisións autónoma para xogar con criterio en calquera sistema.',
+          'about.pillar3Title': 'Cultura de Equipo',
+          'about.pillar3Desc': 'Cremos nun ambiente esixente e próximo onde o erro forma parte da aprendizaxe e cada sesión suma confianza.',
+          'about.teamEyebrow': 'Equipo técnico',
+          'about.teamTitle': 'Adestradores especialistas',
+          'about.coach1Role': 'Director Técnico · Tiro e Footwork',
+          'about.coach1Bio': 'Adestrador Superior de Baloncesto con máis de 15 anos en categorías nacionais e especialista en biomecánica do lanzamento.',
+          'about.coach2Role': 'Coordinadora de Campamentos e Base',
+          'about.coach2Bio': 'Graduada en Ciencias da Actividade Física e do Deporte. Lidera o deseño pedagóxico dos campus e o desenvolvemento motor U10–U18.',
+          'about.coach3Role': 'Responsable de Formación de Adestradores/as',
+          'about.coach3Bio': 'Mentor de corpos técnicos e relator en clínics tácticos. Especializado en xestión de grupos, metodoloxía por tarefas e scouting.',
+          'about.methodEyebrow': 'Proceso de traballo',
+          'about.methodTitle': 'A metodoloxía 3Triples en 4 pasos',
+          'about.step1Title': 'Avaliación inicial',
+          'about.step1Desc': 'Diagnóstico técnico en pista e gravación base para detectar prioridades.',
+          'about.step2Title': 'Planificación',
+          'about.step2Desc': 'Deseño de obxectivos medibles adaptados á idade, posición e calendario.',
+          'about.step3Title': 'Execución en pista',
+          'about.step3Desc': 'Sesións dinámicas con feedback inmediato e transferencia a situacións reais.',
+          'about.step4Title': 'Análise e evolución',
+          'about.step4Desc': 'Informe de progreso, comparativa en vídeo e novos retos técnicos.',
+
+          'services.eyebrow': 'Programas especializados',
+          'services.title': 'Servizos 3Triples',
+          'services.subtitle': 'Escolle o programa que mellor se adapta á túa etapa deportiva ou ás necesidades do teu club.',
+          'services.filterAll': 'Todos',
+          'services.personal.title': 'Adestramento persoal',
+          'services.personal.cta': 'Solicitar sesión de proba',
+          'services.personal.desc': 'Tecnificación individualizada deseñada para mellorar a biomecánica do tiro, o manexo de balón, as finalizacións e a toma de decisións. Inclúe análise de vídeo e seguimento continuo da evolución.',
+          'services.personal.mod1Title': 'Individual 1:1',
+          'services.personal.mod1Desc': 'Atención exclusiva 60 min en pista, corrección detallada de tiro e plan de traballo semanal.',
+          'services.personal.mod2Title': 'Dúo / Grupo Reducido',
+          'services.personal.mod2Desc': 'De 2 a 4 xogadores de nivel similar para traballar técnica con oposición real e ritmo competitivo.',
+          'services.personal.mod3Title': 'Pack Temporada',
+          'services.personal.mod3Desc': 'Seguimento mensual con 4 ou 8 sesións, informes en vídeo e coordinación co teu calendario de partidos.',
+          'services.camps.title': 'Campamentos',
+          'services.camps.cta': 'Preinscribirse nun campamento',
+          'services.camps.desc': 'Campamentos de tecnificación en verán, Semana Santa e Nadal, xunto con Shooting Clinics monográficos. Grupos reducidos por idade e nivel para garantir máximo tempo de balón e aprendizaxe.',
+          'services.camps.scheduleTitle': 'Estrutura dunha xornada tipo',
+          'services.camps.s1': 'Activación motriz e técnica de bote',
+          'services.camps.s2': 'Estacións de tiro e xogo de pés',
+          'services.camps.s3': 'Situacións reducidas 2x2 e 3x3',
+          'services.camps.s4': 'Competicións de tiro e feedback grupal',
+          'services.camps.editionsTitle': 'Edicións anuais',
+          'services.camps.editionsDesc': 'Campus de Verán (xullo), Campus de Semana Santa, Campus de Nadal e Shooting Clinics de fin de semana. Inclúe camiseta oficial 3Triples e seguro deportivo.',
+          'services.coaches.title': 'Formación de adestradores/as',
+          'services.coaches.cta': 'Solicitar formación para clubs',
+          'services.coaches.desc': 'Impulsamos o crecemento de adestradores e direccións deportivas mediante clínics prácticos en pista, mentorías personalizadas e consultoría para clubs que buscan unha identidade metodolóxica sólida.',
+          'services.coaches.t1Title': 'Clínics Tácticos',
+          'services.coaches.t1Desc': 'Espazos ofensivos, defensa de bloqueo directo e transición rápida.',
+          'services.coaches.t2Title': 'Deseño de Sesións',
+          'services.coaches.t2Desc': 'Creación de tarefas con toma de decisións e optimización do tempo en pista.',
+          'services.coaches.t3Title': 'Mentoría de Clubs',
+          'services.coaches.t3Desc': 'Acompañamento anual a coordinadores e adestradores de categorías base.',
+
+          'contact.eyebrow': 'Falamos?',
+          'contact.title': 'Contacto',
+          'contact.subtitle': 'Cóntanos que precisas e responderémosche en menos de 24 horas cunha proposta adaptada.',
+          'contact.successTitle': 'Mensaxe enviada correctamente!',
+          'contact.successDesc': 'Grazas por contactar con 3Triples. O noso equipo revisará a túa solicitude e porase en contacto contigo moi pronto.',
+          'contact.sendAnother': 'Enviar outra consulta',
+          'contact.errorMsg': 'Por favor, completa os campos obrigatorios cun correo electrónico válido.',
+          'contact.labelName': 'Nome completo *',
+          'contact.phName': 'Ex. Uxía Fernández',
+          'contact.labelEmail': 'Correo electrónico *',
+          'contact.phEmail': 'nome@correo.gal',
+          'contact.labelPhone': 'Teléfono',
+          'contact.labelProfile': 'Perfil',
+          'contact.profilePlayer': 'Xogador / Xogadora',
+          'contact.profileFamily': 'Familia',
+          'contact.profileCoach': 'Adestrador / Adestradora',
+          'contact.profileClub': 'Club / Entidade',
+          'contact.labelService': 'Servizo de interese',
+          'contact.serviceOther': 'Outra consulta',
+          'contact.labelMessage': 'Mensaxe *',
+          'contact.phMessage': 'Indícanos idade, nivel ou detalles do que buscas...',
+          'contact.submit': 'Enviar mensaxe',
+          'contact.infoTitle': 'Información directa',
+          'contact.locationLabel': 'Localización',
+          'contact.hoursLabel': 'Horario en pista',
+          'contact.hoursVal': 'Luns a Sábado · 09:00 – 21:00',
+          'contact.faqTitle': 'Preguntas frecuentes',
+          'contact.faq1Q': 'A partir de que idade se pode adestrar en 3Triples?',
+          'contact.faq1A': 'Traballamos con xogadores e xogadoras desde categoría mini (U10) ata categoría senior, adaptando sempre a carga e os obxectivos á etapa de desenvolvemento.',
+          'contact.faq2Q': 'Desprazádesvos a clubs para formación de adestradores?',
+          'contact.faq2A': 'Si. Realizamos clínics presenciais en toda Galicia e tamén sesións de mentoría online para corpos técnicos de calquera lugar.',
+          'contact.faq3Q': 'É necesario pertencer a un club para apuntarse?',
+          'contact.faq3A': 'Non. Os nosos adestramentos persoais e campamentos son complementarios ao traballo de club e abertos a calquera persoa con ganas de mellorar.',
+
+          'footer.rights': 'Todos os dereitos reservados.',
+          'footer.made': 'Baloncesto · Pontevedra, Galicia',
+        },
+
+        es: {
+          'brand.tagline': 'Baloncesto',
+          'brand.sub': 'Academia & Técnica',
+          'nav.language': 'Idioma',
+          'nav.menu': 'Menú',
+          'nav.home': 'Inicio',
+          'nav.about': '¿Quiénes somos?',
+          'nav.services': 'Servicios',
+          'nav.contact': 'Contacto',
+          'nav.cta': 'Solicitar información',
+
+          'home.badge': 'Especialistas en desarrollo de baloncesto',
+          'home.title': 'Precisión en el juego. Propósito en cada entrenamiento.',
+          'home.subtitle': 'En 3Triples combinamos biomecánica del tiro, lectura táctica y formación de entrenadores para llevar el talento del baloncesto al siguiente nivel.',
+          'home.ctaPrimary': 'Explorar servicios',
+          'home.ctaSecondary': 'Habla con nuestro equipo',
+          'home.visualCaption': 'Metodología aplicada en pista',
+          'home.metric1': 'Jugadores/as formados',
+          'home.metric2': 'Años de experiencia en pista',
+          'home.metric3': 'Áreas de especialización',
+          'home.metric4': 'Planificación personalizada',
+          'home.servicesEyebrow': 'Qué hacemos',
+          'home.servicesTitle': 'Tres pilares para crecer en el baloncesto',
+          'home.viewAllServices': 'Ver todos los servicios',
+          'home.card1Desc': 'Sesiones 1:1 y grupos reducidos centradas en mecánica de tiro, juego de pies, manejo de balón y vídeo-análisis.',
+          'home.card2Desc': 'Campus de tecnificación en verano, Semana Santa y Navidad, además de clínicas intensivas de tiro para categorías U10 a U18.',
+          'home.card3Desc': 'Clínics tácticos, mentoría para cuerpos técnicos, diseño de sesiones y consultoría metodológica para clubes.',
+          'home.discover': 'Descubrir',
+          'home.quoteLabel': 'Método 3Triples',
+          'home.quoteText': '"No entrenamos gestos aislados: construimos jugadores y entrenadores capaces de leer el juego con calma, criterio y confianza."',
+          'home.eventBadge': 'Próxima cita',
+          'home.eventTitle': 'Campus de Tecnificación Pontevedra',
+          'home.eventDesc': 'Plazas limitadas por grupo de edad. Trabajo intensivo de tiro y toma de decisiones.',
+          'home.eventCta': 'Reservar plaza',
+
+          'about.eyebrow': 'Nuestra historia',
+          'about.title': 'Un proyecto nacido en la pista para transformar cómo se enseña el baloncesto.',
+          'about.intro': '3Triples nace de la pasión por el detalle técnico y la pedagogía deportiva. Acompañamos a jugadores de formación y sénior, familias y cuerpos técnicos con un enfoque moderno que une biomecánica, inteligencia táctica y valores de equipo.',
+          'about.pillar1Title': 'Técnica Individual',
+          'about.pillar1Desc': 'Corregimos detalles reales: apoyos, equilibrio, mecánica de lanzamiento y finalizaciones con ambas manos bajo presión real.',
+          'about.pillar2Title': 'Inteligencia Táctica',
+          'about.pillar2Desc': 'Fomentamos la lectura de espacios, el timing de pase y la toma de decisiones autónoma para jugar con criterio en cualquier sistema.',
+          'about.pillar3Title': 'Cultura de Equipo',
+          'about.pillar3Desc': 'Creemos en un entorno exigente y cercano donde el error forma parte del aprendizaje y cada sesión suma confianza.',
+          'about.teamEyebrow': 'Equipo técnico',
+          'about.teamTitle': 'Entrenadores especialistas',
+          'about.coach1Role': 'Director Técnico · Tiro y Footwork',
+          'about.coach1Bio': 'Entrenador Superior de Baloncesto con más de 15 años en categorías nacionales y especialista en biomecánica del lanzamiento.',
+          'about.coach2Role': 'Coordinadora de Campamentos y Base',
+          'about.coach2Bio': 'Graduada en Ciencias de la Actividad Física y del Deporte. Lidera el diseño pedagógico de los campus y el desarrollo motor U10–U18.',
+          'about.coach3Role': 'Responsable de Formación de Entrenadores/as',
+          'about.coach3Bio': 'Mentor de cuerpos técnicos y ponente en clínics tácticos. Especializado en gestión de grupos, metodología por tareas y scouting.',
+          'about.methodEyebrow': 'Proceso de trabajo',
+          'about.methodTitle': 'La metodología 3Triples en 4 pasos',
+          'about.step1Title': 'Evaluación inicial',
+          'about.step1Desc': 'Diagnóstico técnico en pista y grabación base para detectar prioridades.',
+          'about.step2Title': 'Planificación',
+          'about.step2Desc': 'Diseño de objetivos medibles adaptados a la edad, posición y calendario.',
+          'about.step3Title': 'Ejecución en pista',
+          'about.step3Desc': 'Sesiones dinámicas con feedback inmediato y transferencia a situaciones reales.',
+          'about.step4Title': 'Análisis y evolución',
+          'about.step4Desc': 'Informe de progreso, comparativa en vídeo y nuevos retos técnicos.',
+
+          'services.eyebrow': 'Programas especializados',
+          'services.title': 'Servicios 3Triples',
+          'services.subtitle': 'Elige el programa que mejor se adapta a tu etapa deportiva o a las necesidades de tu club.',
+          'services.filterAll': 'Todos',
+          'services.personal.title': 'Entrenamiento personal',
+          'services.personal.cta': 'Solicitar sesión de prueba',
+          'services.personal.desc': 'Tecnificación individualizada diseñada para mejorar la biomecánica del tiro, el manejo de balón, las finalizaciones y la toma de decisiones. Incluye análisis de vídeo y seguimiento continuo.',
+          'services.personal.mod1Title': 'Individual 1:1',
+          'services.personal.mod1Desc': 'Atención exclusiva 60 min en pista, corrección detallada de tiro y plan de trabajo semanal.',
+          'services.personal.mod2Title': 'Dúo / Grupo Reducido',
+          'services.personal.mod2Desc': 'De 2 a 4 jugadores de nivel similar para trabajar técnica con oposición real y ritmo competitivo.',
+          'services.personal.mod3Title': 'Pack Temporada',
+          'services.personal.mod3Desc': 'Seguimiento mensual con 4 u 8 sesiones, informes en vídeo y coordinación con tu calendario de partidos.',
+          'services.camps.title': 'Campamentos',
+          'services.camps.cta': 'Preinscribirse en un campamento',
+          'services.camps.desc': 'Campamentos de tecnificación en verano, Semana Santa y Navidad, junto con Shooting Clinics monográficos. Grupos reducidos por edad y nivel para garantizar máximo tiempo de balón.',
+          'services.camps.scheduleTitle': 'Estructura de una jornada tipo',
+          'services.camps.s1': 'Activación motriz y técnica de bote',
+          'services.camps.s2': 'Estaciones de tiro y juego de pies',
+          'services.camps.s3': 'Situaciones reducidas 2x2 y 3x3',
+          'services.camps.s4': 'Competiciones de tiro y feedback grupal',
+          'services.camps.editionsTitle': 'Ediciones anuales',
+          'services.camps.editionsDesc': 'Campus de Verano (julio), Campus de Semana Santa, Campus de Navidad y Shooting Clinics de fin de semana. Incluye camiseta oficial 3Triples y seguro deportivo.',
+          'services.coaches.title': 'Formación de entrenadores/as',
+          'services.coaches.cta': 'Solicitar formación para clubes',
+          'services.coaches.desc': 'Impulsamos el crecimiento de entrenadores y direcciones deportivas mediante clínics prácticos en pista, mentorías personalizadas y consultoría para clubes que buscan una identidad metodológica sólida.',
+          'services.coaches.t1Title': 'Clínics Tácticos',
+          'services.coaches.t1Desc': 'Espacios ofensivos, defensa del bloqueo directo y transición rápida.',
+          'services.coaches.t2Title': 'Diseño de Sesiones',
+          'services.coaches.t2Desc': 'Creación de tareas con toma de decisiones y optimización del tiempo en pista.',
+          'services.coaches.t3Title': 'Mentoría de Clubes',
+          'services.coaches.t3Desc': 'Acompañamiento anual a coordinadores y entrenadores de categorías base.',
+
+          'contact.eyebrow': '¿Hablamos?',
+          'contact.title': 'Contacto',
+          'contact.subtitle': 'Cuéntanos qué necesitas y te responderemos en menos de 24 horas con una propuesta adaptada.',
+          'contact.successTitle': '¡Mensaje enviado correctamente!',
+          'contact.successDesc': 'Gracias por contactar con 3Triples. Nuestro equipo revisará tu solicitud y se pondrá en contacto contigo muy pronto.',
+          'contact.sendAnother': 'Enviar otra consulta',
+          'contact.errorMsg': 'Por favor, completa los campos obligatorios con un correo electrónico válido.',
+          'contact.labelName': 'Nombre completo *',
+          'contact.phName': 'Ej. Lucía Fernández',
+          'contact.labelEmail': 'Correo electrónico *',
+          'contact.phEmail': 'nombre@correo.es',
+          'contact.labelPhone': 'Teléfono',
+          'contact.labelProfile': 'Perfil',
+          'contact.profilePlayer': 'Jugador / Jugadora',
+          'contact.profileFamily': 'Familia',
+          'contact.profileCoach': 'Entrenador / Entrenadora',
+          'contact.profileClub': 'Club / Entidad',
+          'contact.labelService': 'Servicio de interés',
+          'contact.serviceOther': 'Otra consulta',
+          'contact.labelMessage': 'Mensaje *',
+          'contact.phMessage': 'Indícanos edad, nivel o detalles de lo que buscas...',
+          'contact.submit': 'Enviar mensaje',
+          'contact.infoTitle': 'Información directa',
+          'contact.locationLabel': 'Ubicación',
+          'contact.hoursLabel': 'Horario en pista',
+          'contact.hoursVal': 'Lunes a Sábado · 09:00 – 21:00',
+          'contact.faqTitle': 'Preguntas frecuentes',
+          'contact.faq1Q': '¿A partir de qué edad se puede entrenar en 3Triples?',
+          'contact.faq1A': 'Trabajamos con jugadores y jugadoras desde categoría mini (U10) hasta sénior, adaptando siempre la carga y los objetivos a la etapa de desarrollo.',
+          'contact.faq2Q': '¿Os desplazáis a clubes para formación de entrenadores?',
+          'contact.faq2A': 'Sí. Realizamos clínics presenciales en toda Galicia y también sesiones de mentoría online para cuerpos técnicos de cualquier lugar.',
+          'contact.faq3Q': '¿Es necesario pertenecer a un club para apuntarse?',
+          'contact.faq3A': 'No. Nuestros entrenamientos personales y campamentos son complementarios al trabajo de club y abiertos a cualquier persona con ganas de mejorar.',
+
+          'footer.rights': 'Todos los derechos reservados.',
+          'footer.made': 'Baloncesto · Pontevedra, Galicia',
+        },
+
+        en: {
+          'brand.tagline': 'Basketball',
+          'brand.sub': 'Academy & Skills',
+          'nav.language': 'Language',
+          'nav.menu': 'Menu',
+          'nav.home': 'Home',
+          'nav.about': 'About Us',
+          'nav.services': 'Services',
+          'nav.contact': 'Contact',
+          'nav.cta': 'Request information',
+
+          'home.badge': 'Basketball development specialists',
+          'home.title': 'Precision on court. Purpose in every session.',
+          'home.subtitle': 'At 3Triples we combine shooting biomechanics, tactical IQ, and coach education to elevate basketball talent to the next level.',
+          'home.ctaPrimary': 'Explore services',
+          'home.ctaSecondary': 'Talk to our team',
+          'home.visualCaption': 'On-court applied methodology',
+          'home.metric1': 'Players trained',
+          'home.metric2': 'Years on court',
+          'home.metric3': 'Core training pillars',
+          'home.metric4': 'Personalized planning',
+          'home.servicesEyebrow': 'What we do',
+          'home.servicesTitle': 'Three pillars to grow in basketball',
+          'home.viewAllServices': 'View all services',
+          'home.card1Desc': '1-on-1 and small-group sessions focused on shooting mechanics, footwork, ball handling, and video analysis.',
+          'home.card2Desc': 'Summer, Easter, and Christmas technification camps plus intensive Shooting Clinics for U10 to U18 players.',
+          'home.card3Desc': 'Tactical clinics, coaching staff mentorship, session design, and methodological consulting for clubs.',
+          'home.discover': 'Discover',
+          'home.quoteLabel': '3Triples Method',
+          'home.quoteText': '"We don’t train isolated drills: we build players and coaches able to read the game with composure, clarity, and confidence."',
+          'home.eventBadge': 'Upcoming event',
+          'home.eventTitle': 'Pontevedra Skills Camp',
+          'home.eventDesc': 'Limited spots per age group. Intensive shooting mechanics and decision-making work.',
+          'home.eventCta': 'Reserve a spot',
+
+          'about.eyebrow': 'Our story',
+          'about.title': 'A project born on the court to transform how basketball is taught.',
+          'about.intro': '3Triples was founded out of a passion for technical detail and sports pedagogy. We support youth and senior players, families, and coaching staffs with a modern approach uniting biomechanics, tactical IQ, and team culture.',
+          'about.pillar1Title': 'Individual Technique',
+          'about.pillar1Desc': 'We refine real details: footwork, balance, shooting mechanics, and ambidextrous finishing under game-like pressure.',
+          'about.pillar2Title': 'Tactical Intelligence',
+          'about.pillar2Desc': 'We foster spacing reads, passing timing, and autonomous decision-making to thrive in any offensive or defensive system.',
+          'about.pillar3Title': 'Team Culture',
+          'about.pillar3Desc': 'We believe in a demanding yet supportive environment where mistakes drive learning and every session builds confidence.',
+          'about.teamEyebrow': 'Coaching staff',
+          'about.teamTitle': 'Specialist coaches',
+          'about.coach1Role': 'Technical Director · Shooting & Footwork',
+          'about.coach1Bio': 'National-level basketball coach with 15+ years of experience and specialist in shooting biomechanics.',
+          'about.coach2Role': 'Camps & Youth Coordinator',
+          'about.coach2Bio': 'Sports Science graduate leading camp pedagogy and long-term athletic development for U10–U18 players.',
+          'about.coach3Role': 'Head of Coach Education',
+          'about.coach3Bio': 'Coaching mentor and tactical clinic speaker specializing in group leadership, game-based drills, and scouting.',
+          'about.methodEyebrow': 'Workflow',
+          'about.methodTitle': 'The 3Triples Methodology in 4 Steps',
+          'about.step1Title': 'Initial Assessment',
+          'about.step1Desc': 'On-court technical screening and baseline video capture to set priorities.',
+          'about.step2Title': 'Planning',
+          'about.step2Desc': 'Measurable objectives tailored to age, position, and competitive calendar.',
+          'about.step3Title': 'On-Court Execution',
+          'about.step3Desc': 'Dynamic sessions with immediate feedback and transfer to live game scenarios.',
+          'about.step4Title': 'Analysis & Growth',
+          'about.step4Desc': 'Progress report, video comparison, and next-stage technical milestones.',
+
+          'services.eyebrow': 'Specialized programs',
+          'services.title': '3Triples Services',
+          'services.subtitle': 'Choose the program that best fits your playing stage or your club’s coaching needs.',
+          'services.filterAll': 'All',
+          'services.personal.title': 'Personal Training',
+          'services.personal.cta': 'Request a trial session',
+          'services.personal.desc': 'Individualized skill development designed to elevate shooting biomechanics, ball handling, finishing, and decision-making. Includes video analysis and ongoing progression tracking.',
+          'services.personal.mod1Title': '1-on-1 Individual',
+          'services.personal.mod1Desc': 'Exclusive 60-minute court session, detailed shooting adjustments, and weekly practice plan.',
+          'services.personal.mod2Title': 'Duo / Small Group',
+          'services.personal.mod2Desc': '2 to 4 players of similar level to train skills with live defense and competitive pace.',
+          'services.personal.mod3Title': 'Season Pack',
+          'services.personal.mod3Desc': 'Monthly follow-up with 4 or 8 sessions, video reports, and alignment with your game schedule.',
+          'services.camps.title': 'Basketball Camps',
+          'services.camps.cta': 'Pre-register for a camp',
+          'services.camps.desc': 'Summer, Easter, and Christmas technification camps alongside focused Shooting Clinics. Small age-and-level groups guarantee maximum ball touches and quality instruction.',
+          'services.camps.scheduleTitle': 'Sample daily structure',
+          'services.camps.s1': 'Movement warm-up & ball-handling mastery',
+          'services.camps.s2': 'Shooting mechanics & footwork stations',
+          'services.camps.s3': 'Small-sided 2v2 and 3v3 reads',
+          'services.camps.s4': 'Shooting competitions & group feedback',
+          'services.camps.editionsTitle': 'Annual editions',
+          'services.camps.editionsDesc': 'Summer Camp (July), Easter Camp, Christmas Camp, and weekend Shooting Clinics. Includes official 3Triples jersey and sports insurance.',
+          'services.coaches.title': 'Coach Education',
+          'services.coaches.cta': 'Request club training',
+          'services.coaches.desc': 'We empower coaches and sporting directors through hands-on on-court clinics, personalized mentorship, and consulting for clubs building a cohesive methodology.',
+          'services.coaches.t1Title': 'Tactical Clinics',
+          'services.coaches.t1Desc': 'Offensive spacing, pick-and-roll coverage, and early transition concepts.',
+          'services.coaches.t2Title': 'Session Design',
+          'services.coaches.t2Desc': 'Building decision-rich drills and maximizing active court time.',
+          'services.coaches.t3Title': 'Club Mentorship',
+          'services.coaches.t3Desc': 'Season-long support for youth coordinators and coaching staffs.',
+
+          'contact.eyebrow': 'Let’s talk',
+          'contact.title': 'Contact',
+          'contact.subtitle': 'Tell us what you are looking for and we will reply within 24 hours with a tailored proposal.',
+          'contact.successTitle': 'Message sent successfully!',
+          'contact.successDesc': 'Thank you for contacting 3Triples. Our team will review your request and get back to you very soon.',
+          'contact.sendAnother': 'Send another inquiry',
+          'contact.errorMsg': 'Please complete all required fields with a valid email address.',
+          'contact.labelName': 'Full name *',
+          'contact.phName': 'e.g. Alex Morgan',
+          'contact.labelEmail': 'Email address *',
+          'contact.phEmail': 'name@email.com',
+          'contact.labelPhone': 'Phone',
+          'contact.labelProfile': 'Profile',
+          'contact.profilePlayer': 'Player',
+          'contact.profileFamily': 'Family / Parent',
+          'contact.profileCoach': 'Coach',
+          'contact.profileClub': 'Club / Organization',
+          'contact.labelService': 'Service of interest',
+          'contact.serviceOther': 'Other inquiry',
+          'contact.labelMessage': 'Message *',
+          'contact.phMessage': 'Share age, level, or details about what you need...',
+          'contact.submit': 'Send message',
+          'contact.infoTitle': 'Direct details',
+          'contact.locationLabel': 'Location',
+          'contact.hoursLabel': 'Court hours',
+          'contact.hoursVal': 'Monday to Saturday · 09:00 – 21:00',
+          'contact.faqTitle': 'Frequently asked questions',
+          'contact.faq1Q': 'What ages can train at 3Triples?',
+          'contact.faq1A': 'We work with players from mini-basket (U10) through senior level, always adapting workload and goals to each developmental stage.',
+          'contact.faq2Q': 'Do you travel to clubs for coach education?',
+          'contact.faq2A': 'Yes. We deliver on-site clinics across Galicia as well as online mentorship sessions for coaching staffs anywhere.',
+          'contact.faq3Q': 'Do I need to belong to a club to join?',
+          'contact.faq3A': 'No. Our personal training and camps complement club practice and are open to anyone eager to improve.',
+
+          'footer.rights': 'All rights reserved.',
+          'footer.made': 'Basketball · Pontevedra, Galicia',
+        }
+      };
+
+      let currentLang = 'gl'; // Default Galician
+      let currentRoute = 'inicio';
+      const validRoutes = ['inicio', 'quen-somos', 'servizos', 'contacto'];
+
+      function getSafeHashRoute() {
+        try {
+          return (window.location && window.location.hash)
+            ? window.location.hash.replace('#', '')
+            : '';
+        } catch (err) {
+          return '';
+        }
+      }
+
+      function setSafeHashRoute(route) {
+        try {
+          // Avoid mutating location.hash in blob:/about: sandboxed preview iframes
+          if (
+            window.location &&
+            window.location.protocol !== 'blob:' &&
+            window.location.protocol !== 'about:' &&
+            window.location.hash !== `#${route}`
+          ) {
+            window.location.hash = `#${route}`;
+          }
+        } catch (err) {
+          // Silently fall back to in-memory routing when hash updates are blocked
+        }
+      }
+
+      // =======================================================
+      // 2. LANGUAGE SWITCHING
+      // =======================================================
+// ... existing code ... -->
+      // =======================================================
+      // 3. MULTI-PAGE ROUTING (HASH SYNC)
+      // =======================================================
+      function navigateTo(route, updateHash = true) {
+        const target = validRoutes.includes(route) ? route : 'inicio';
+        currentRoute = target;
+
+        // Toggle page views
+        document.querySelectorAll('.page-view').forEach((section) => {
+          section.classList.remove('active');
+        });
+        const activePage = document.getElementById(`page-${target}`);
+        if (activePage) {
+          activePage.classList.add('active');
+        }
+
+        // Update active nav item in sidebar
+        document.querySelectorAll('.nav-item').forEach((link) => {
+          const isCurrent = link.getAttribute('data-route') === target;
+          link.classList.toggle('active', isCurrent);
+        });
+
+        if (updateHash) {
+          setSafeHashRoute(target);
+        }
+
+        // Scroll to top & close mobile drawer
+        try {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (err) {
+          window.scrollTo(0, 0);
+        }
+        closeDrawer();
+      }
+
+      document.querySelectorAll('[data-route]').forEach((el) => {
+        el.addEventListener('click', (e) => {
+          e.preventDefault();
+          navigateTo(el.getAttribute('data-route'));
+        });
+      });
+
+      window.addEventListener('hashchange', () => {
+        const hashRoute = getSafeHashRoute();
+        navigateTo(hashRoute || 'inicio', false);
+      });
+
+      // =======================================================
+      // 4. MOBILE / TABLET DRAWER CONTROLS
+      // =======================================================
+// ... existing code ... -->
+      // =======================================================
+      // 8. INITIALIZATION
+      // =======================================================
+      applyLanguage('gl');
+      const initialRoute = getSafeHashRoute() || 'inicio';
+      navigateTo(initialRoute, false);
+    })();
+  </script>
+</body>
+</html>
